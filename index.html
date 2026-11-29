@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GTA VI GUIDE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.__APP_VER__="2026.11.29-1544";</script>
+<script>window.__APP_VER__="2026.11.29-1621";</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -111,6 +111,7 @@ main{padding:16px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
 .sort{border:2px solid var(--sun);background:transparent;color:var(--ink);font:800 14px Manrope,sans-serif;border-radius:99px;min-height:40px;padding:0 14px;cursor:pointer}
 .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--mut)}
 .stars{color:var(--sun);letter-spacing:1px}
+[hidden]{display:none!important}.filt .flab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 0 4px}.filt .chips{margin-bottom:2px}.gpc[aria-pressed=true]{background:linear-gradient(90deg,#d9f1ff,#8fb8ff)!important;color:#130821!important}.ggc[aria-pressed=true]{background:#ffc24a!important;color:#130821!important}.gsc[aria-pressed=true]{background:#d8d8e6!important;color:#130821!important}.gbc[aria-pressed=true]{background:#e39a62!important;color:#130821!important}.scopebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.allbtn{background:transparent;border:2px solid #1fd1c1;color:#1fd1c1;border-radius:99px;padding:6px 14px;font-weight:800;font-size:13px}
 .t8{background:linear-gradient(140deg,#ffc24a,#ff2d87 70%,#6b2fb5);color:#130821}.grade{display:inline-block;font-weight:900;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:2px 9px;margin-right:4px;color:#130821}.gp{background:linear-gradient(90deg,#d9f1ff,#8fb8ff)}.gg{background:#ffc24a}.gs{background:#d8d8e6}.gb{background:#e39a62}.warnt{color:#ff7a45;font-weight:800}.troph .en{font-size:12px;color:var(--mut);margin:-2px 0 4px;font-style:italic}.troph .thow{grid-column:1/-1;margin-top:8px;font-size:15px;line-height:1.5}.troph .acts{grid-column:1/-1;margin-top:8px}.troph.locked h3{opacity:.7;font-style:italic}.prog.big{display:block;height:8px;margin-top:10px}
 .t6{background:linear-gradient(140deg,#1fd1c1,#ffae3b);color:#130821}
 .how-cheat{margin-bottom:12px}
@@ -709,10 +710,17 @@ function drawCrumbs(){
  if(S.v==="list"&&S.d!=null)h+=`<span>›</span><span>${S.d?DLAB[S.d]:"Toutes difficultés"}</span>`;
  crumbs.innerHTML=h;
 }
+const SCOPES={trophees:"un trophée",triches:"une triche",codes:"un code ou un lieu",argent:"dans les plans argent",armes:"une arme",eggs:"un easter egg"};
+function qMatch(hay,qq){const H=norm(hay),W=H.split(" ");return norm(qq).split(" ").filter(Boolean).every(t=>H.includes(t)||(t.length>=4&&W.some(w=>Math.abs(w.length-t.length)<=2&&lev(t,w,1)<=1)))}
+const scopeBar=(n,what)=>`<div class="bar scopebar"><strong>${n?n+" "+what+" pour « "+esc(q)+" »":"Rien pour « "+esc(q)+" » ici"}</strong><button class="allbtn" data-all="1">Chercher partout</button></div>`;
 function draw(){
  drawCrumbs();document.getElementById("navbtns").hidden=(S.v==="home"&&!q.trim());
  const qq=q.trim().toLowerCase();
- if(qq){
+ const scope=S.v!=="home"&&SCOPES[S.c]&&!S.all?S.c:null;
+ const qi=document.getElementById("q");qi.placeholder=scope?"Cherche "+SCOPES[scope]+"…":"Cherche : hangar rouge, bateau, colt, ovni…";
+ if(qq&&scope&&(scope==="argent"||scope==="armes"||scope==="eggs")){const res=search(q).filter(r=>r.d.c===scope);
+  out.innerHTML=scopeBar(res.length,"résultat"+(res.length>1?"s":""))+(res.length?`<div class="list">${res.map(r=>card(r.d)).join("")}</div>`:`<p class="empty">Rien dans cette catégorie. Touche « Chercher partout » pour chercher dans tout le guide.</p>`);return}
+ if(qq&&!scope){
   const res=search(q);
   const strong=res.filter(r=>r.full),near=res.filter(r=>!r.full);
   const cheatHits=searchCheats(q);
@@ -729,20 +737,24 @@ function draw(){
   const sub=c=>{if(c==="codes")return `${CODES.length} codes`;if(c==="mine")return `${D.filter(d=>done[d.n]).length} cochés`;const f=fait(c),t=tot(c);return `${f} / ${t} ${c==="triches"?"débloquées":c==="trophees"?"obtenus":"faits"}<span class="prog"><i style="width:${t?Math.round(f/t*100):0}%"></i></span>`};
   out.innerHTML=progBand()+`<div class="menu"><button class="tile t7" data-cat="news">${nn?`<span class="dot">${nn} nouveau${nn>1?"x":""}</span>`:""}${ICON.news}<div><b>Nouveautés</b><small>${nn?"Les dernières trouvailles et mises à jour":"Rien de neuf pour l'instant"}</small></div></button>${[["argent","t1"],["armes","t2"],["eggs","t3"],["triches","t6"],["trophees","t8"],["codes","t4"],["mine","t5"]].map(([c,k])=>`<button class="tile ${k}" data-cat="${c}">${ICON[c]}<div><b>${CATS[c]}</b><small>${sub(c)}</small></div></button>`).join("")}</div>`;return}
  if(S.c==="trophees"){const ch=chNow(),G={P:["Platine","gp"],G:["Or","gg"],S:["Argent","gs"],B:["Bronze","gb"]};const groups=[...new Set(TROPHIES.map(t=>t[2]))];const got=TROPHIES.filter(t=>done["trophee:"+t[0]]).length;
-  const list=TROPHIES.filter(t=>!S.g||S.g==="Tout"||t[2]===S.g).sort((a,b)=>((a[5]&&a[5]>ch)-(b[5]&&b[5]>ch)));
-  out.innerHTML=`<div class="step"><h2>Trophées</h2><p class="sub">${got} / 55 obtenus · 1 platine, 2 or, 6 argent, 46 bronze. Coche ceux que tu as.</p><span class="prog big"><i style="width:${Math.round(got/55*100)}%"></i></span></div>
-  <div class="card how-cheat"><p class="how"><b>Sans spoil :</b> les trophées d'histoire restent cachés tant que ton avancée n'a pas atteint leur chapitre (tu es au chapitre ${ch}).</p><p class="how"><b>Seul trophée peut-être ratable :</b> Positive Mental Attitude (accepte la méditation de Lucia au chapitre 1). Aucun trophée ne tombe si une triche est active.</p></div>
-  <div class="chips" id="cg">${["Tout",...groups].map(g=>`<button aria-pressed="${(S.g||"Tout")===g}" data-g="${g}">${g}</button>`).join("")}</div>
+  const list=TROPHIES.filter(t=>qq?(!(t[5]&&t[5]>ch&&!done["trophee:"+t[0]])&&qMatch([t[0],t[7],t[3],t[8],t[2]].join(" "),qq)):(!S.g||S.g==="Tout"||t[2]===S.g)&&(!S.gr||t[1]===S.gr)&&(!S.st||(S.st==="ok")===!!done["trophee:"+t[0]])).sort((a,b)=>((a[5]&&a[5]>ch)-(b[5]&&b[5]>ch)));
+  out.innerHTML=(qq?scopeBar(list.length,"trophée"+(list.length>1?"s":"")):"")+`<div class="step"${qq?" hidden":""}><h2>Trophées</h2><p class="sub">${got} / 55 obtenus · 1 platine, 2 or, 6 argent, 46 bronze. Coche ceux que tu as.</p><span class="prog big"><i style="width:${Math.round(got/55*100)}%"></i></span></div>
+  <div class="card how-cheat"${qq?" hidden":""}><p class="how"><b>Sans spoil :</b> les trophées d'histoire restent cachés tant que ton avancée n'a pas atteint leur chapitre (tu es au chapitre ${ch}).</p><p class="how"><b>Seul trophée peut-être ratable :</b> Positive Mental Attitude (accepte la méditation de Lucia au chapitre 1). Aucun trophée ne tombe si une triche est active.</p></div>
+  <div class="filt"${qq?" hidden":""}><p class="flab">Type</p><div class="chips">${[["","Tous"],["P","Platine"],["G","Or"],["S","Argent"],["B","Bronze"]].map(([k,l])=>`<button aria-pressed="${(S.gr||"")===k}" data-gr="${k||"*"}" class="${k?G[k][1]+"c":""}">${l}</button>`).join("")}</div>
+  <p class="flab">Statut</p><div class="chips">${[["","Tous"],["ok","Obtenus"],["no","Pas obtenus"]].map(([k,l])=>`<button aria-pressed="${(S.st||"")===k}" data-st="${k||"*"}">${l}</button>`).join("")}</div>
+  <p class="flab">Catégorie</p><div class="chips" id="cg">${["Tout",...groups].map(g=>`<button aria-pressed="${(S.g||"Tout")===g}" data-g="${g}">${g}</button>`).join("")}</div></div>
+  ${!qq&&!list.length?`<p class="empty">Aucun trophée avec ces filtres.</p>`:""}
   <div class="cheats">${list.map(([n,gr,grp,d,tip,c,w,fr,how,v])=>{const id="trophee:"+n,lock=c&&c>ch&&!done[id];const yt=v||(!c&&gr!=="P"?"https://www.youtube.com/results?search_query="+encodeURIComponent("GTA 6 trophée "+fr):"");return `<article class="cheat troph${done[id]?" done":""}${lock?" locked":""}"><button class="chk" aria-pressed="${!!done[id]}" data-id="${esc(id)}">${done[id]?"Obtenu":"Pas obtenu"}</button><div><p class="kind"><span class="grade ${G[gr][1]}">${G[gr][0]}</span> ${esc(grp)}${w?` · <span class="warnt">${esc(w)}</span>`:""}</p><h3>${lock?"Trophée d'histoire caché":esc(fr)}</h3>${lock?"":`<p class="en">${esc(n)}</p>`}<p class="eff">${lock?`Se révèle quand tu arrives au chapitre ${c}.`:esc(d)}</p></div>${lock?"":how?`<p class="thow"><b>Comment l'avoir :</b> ${esc(how)}</p>`:tip?`<p class="unl">${esc(tip)}</p>`:""}${!lock&&yt?`<div class="acts"><a class="vid" href="${yt}" target="_blank" rel="noopener">▶ ${v?"Vidéo en français":"Vidéos en français (recherche YouTube)"}</a></div>`:""}</article>`}).join("")}</div>`;return}
  if(S.c==="triches"){const groups=[...new Set(CHEATS.map(c=>c[0]))];const known=CHEATS.filter(c=>c[3]).length;
-  out.innerHTML=`<div class="step"><h2>Codes de triche</h2><p class="sub">${CHEATS.length} triches, ${known} codes connus pour l'instant.</p></div>
-  <div class="card how-cheat"><p class="how"><b>Comment les taper :</b> sors le téléphone (croix ↑), maintiens L1 et appuie sur R1 (LB + RB sur Xbox), puis tape le code à la croix directionnelle.</p><p class="how"><b>Attention :</b> les triches ne marchent qu'après avoir fini l'histoire, et chacune se débloque avec un défi (onglet Progression du menu pause). Triche active = pas de sauvegarde ni de trophées : sauvegarde avant.</p></div>
-  <div class="acts" style="margin-bottom:12px"><a class="vid" href="https://www.youtube.com/watch?v=630BqbOSVRI" target="_blank" rel="noopener">▶ Vidéo : les 61 triches et comment les débloquer</a></div>
-  <div class="chips" id="cg">${["Tout",...groups].map(g=>`<button aria-pressed="${(S.g||"Tout")===g}" data-g="${g}">${g}</button>`).join("")}</div>
-  <div class="cheats">${CHEATS.filter(c=>!S.g||S.g==="Tout"||c[0]===S.g).sort((a,b)=>(!!b[3])-(!!a[3])).map(([g,n,e,code,u])=>`<article class="cheat${done["triche:"+n]?" done":""}"><button class="chk" aria-pressed="${!!done["triche:"+n]}" data-id="${esc("triche:"+n)}">${done["triche:"+n]?"Débloquée":"Pas débloquée"}</button><div><p class="kind">${g}</p><h3>${esc(n)}</h3><p class="eff">${esc(e)}</p></div><div class="pad">${code?[...code].map(k=>`<kbd>${k}</kbd>`).join(""):`<span class="tbc">Code pas encore connu</span>`}</div><p class="unl">Débloquer : ${esc(u)}</p></article>`).join("")}</div>`;return}
+  const nc=qq?CHEATS.filter(c=>qMatch(c.slice(0,5).join(" "),qq)).length:0;
+  out.innerHTML=(qq?scopeBar(nc,"triche"+(nc>1?"s":"")):"")+`<div class="step"${qq?" hidden":""}><h2>Codes de triche</h2><p class="sub">${CHEATS.length} triches, ${known} codes connus pour l'instant.</p></div>
+  <div class="card how-cheat"${qq?" hidden":""}><p class="how"><b>Comment les taper :</b> sors le téléphone (croix ↑), maintiens L1 et appuie sur R1 (LB + RB sur Xbox), puis tape le code à la croix directionnelle.</p><p class="how"><b>Attention :</b> les triches ne marchent qu'après avoir fini l'histoire, et chacune se débloque avec un défi (onglet Progression du menu pause). Triche active = pas de sauvegarde ni de trophées : sauvegarde avant.</p></div>
+  <div class="acts" style="margin-bottom:12px"${qq?" hidden":""}><a class="vid" href="https://www.youtube.com/watch?v=630BqbOSVRI" target="_blank" rel="noopener">▶ Vidéo : les 61 triches et comment les débloquer</a></div>
+  <div class="chips" id="cg"${qq?" hidden":""}>${["Tout",...groups].map(g=>`<button aria-pressed="${(S.g||"Tout")===g}" data-g="${g}">${g}</button>`).join("")}</div>
+  <div class="cheats">${CHEATS.filter(c=>qq?qMatch(c.slice(0,5).join(" "),qq):(!S.g||S.g==="Tout"||c[0]===S.g)).sort((a,b)=>(!!b[3])-(!!a[3])).map(([g,n,e,code,u])=>`<article class="cheat${done["triche:"+n]?" done":""}"><button class="chk" aria-pressed="${!!done["triche:"+n]}" data-id="${esc("triche:"+n)}">${done["triche:"+n]?"Débloquée":"Pas débloquée"}</button><div><p class="kind">${g}</p><h3>${esc(n)}</h3><p class="eff">${esc(e)}</p></div><div class="pad">${code?[...code].map(k=>`<kbd>${k}</kbd>`).join(""):`<span class="tbc">Code pas encore connu</span>`}</div><p class="unl">Débloquer : ${esc(u)}</p></article>`).join("")}</div>`;return}
  if(S.c==="story"){out.innerHTML=storyView();return}
  if(S.c==="admin"){out.innerHTML=adminView();loadStats();return}
- if(S.c==="codes"){out.innerHTML=`<div class="step"><h2>Tous les codes</h2><p class="sub">Digicodes, coffres et mots de passe trouvés.</p></div><div class="codes">${CODES.map(([c,l])=>`<div class="code"><b>${esc(c)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;return}
+ if(S.c==="codes"){const cl=CODES.filter(([c,l])=>!qq||qMatch(c+" "+l,qq));out.innerHTML=(qq?scopeBar(cl.length,"code"+(cl.length>1?"s":"")):`<div class="step"><h2>Tous les codes</h2><p class="sub">Digicodes, coffres et mots de passe trouvés.</p></div>`)+`<div class="codes">${cl.map(([c,l])=>`<div class="code"><b>${esc(c)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;return}
  if(S.c==="news"){const l=news();
   if(!l.length){out.innerHTML=`<div class="step"><h2>Nouveautés</h2><p class="sub">Tout ce qui est ajouté après le ${UPDATED_FIRST} arrive ici, rangé par date.</p></div><p class="empty">Rien de neuf pour l'instant. Reviens après la prochaine mise à jour.</p>`;return}
   const days=[...new Set(l.map(x=>x.a))];
@@ -790,6 +802,9 @@ out.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t)return;
  if(t.dataset.cat){const c=t.dataset.cat;S=(c==="trophees"||c==="codes"||c==="mine"||c==="triches"||c==="news"||c==="story"||c==="admin")?{v:"other",c}:{v:"zone",c}}
  else if(t.dataset.z){S.z=t.dataset.z==="*"?"Toute la map":t.dataset.z;S.v=t.dataset.z==="?"?"unfound":"diff"}
+ else if(t.dataset.all){S.all=1;draw();return}
+ else if(t.dataset.gr){S.gr=t.dataset.gr==="*"?"":t.dataset.gr;draw();return}
+ else if(t.dataset.st){S.st=t.dataset.st==="*"?"":t.dataset.st;draw();return}
  else if(t.dataset.g){S.g=t.dataset.g}
  else if(t.dataset.d){S.d=+t.dataset.d;S.v="list"}
  else if(t.id==="sort"){asc=!asc}
